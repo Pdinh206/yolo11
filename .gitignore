@@ -21,3 +21,6 @@ report/overleaf/*.lot
 report/overleaf/*.fls
 report/overleaf/*.fdb_latexmk
 report/overleaf/*.synctex.gz
+
+# Cache tạo lại được của make_concavity_evidence.py
+results/evaluation/concavity-evidence/candidates/

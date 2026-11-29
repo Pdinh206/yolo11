@@ -1,76 +1,55 @@
-# Phân đoạn phương tiện bằng YOLO11-seg và bao lồi trực giao
+# Nhận dạng các loại xe trên đường phố bằng YOLO kết hợp bao lồi trực giao
 
-Đồ án nhận dạng bốn lớp `car`, `truck`, `bus`, `motorcycle`, rồi dựng bao lồi trực giao từ đường biên mặt nạ. Hai bản cài đặt của nhóm được gọi là **QuickHull** và **Graham**. Video dùng ByteTrack có sẵn trong Ultralytics để gắn ID.
+Nhóm: Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc.
 
-[Báo cáo cuối — mã nguồn LaTeX](report/overleaf/main.tex) · [ZIP tải lên Overleaf](report/bao-cao.zip) · [Kết quả tham chiếu](results/README.md)
-
-## Cấu trúc
-
-| Thư mục | Nội dung |
-|---|---|
-| `src/vehicle_pipeline/` | Hai thuật toán dựng bao, xử lý hình học và chạy video |
-| `scripts/` | Chuẩn bị dữ liệu, đánh giá, đo tốc độ và tạo hình |
-| `tests/` | Kiểm thử thuật toán và phần đánh giá |
-| `datasets/vietnam-seg-review-100/` | 100 ảnh Việt Nam, 540 nhãn polygon dùng trong báo cáo |
-| `results/` | JSON và CSV chứa số liệu đã dùng trong báo cáo |
-| `report/` | Báo cáo LaTeX cuối cùng và ZIP Overleaf |
-| `weights/`, `videos/`, `outputs/` | Trọng số, video và đầu ra chạy trên máy; không đưa lên Git |
-
-`QuickHull` là bản chọn cực trị bằng đệ quy của nhóm, lấy ý tưởng từ O-Quickhull; đây không phải bản cài nguyên thuật toán trong bài báo. `Graham` là bản sắp xếp rồi quét theo bốn hướng. Mã tương ứng ở `quickhull.py` và `OGraham.py`.
+YOLO11-seg nhận dạng `car`, `truck`, `bus`, `motorcycle`; từ mặt nạ mỗi xe, chương trình dựng bao lồi trực giao bằng thuật toán Graham (mặc định, nhanh hơn) hoặc QuickHull (`--algorithm quickhull`).
 
 ## Cài đặt
 
-Dùng Python 3.11, chạy các lệnh từ thư mục gốc của repo:
+Cần Python 3.11 (Windows hoặc macOS).
 
 ```bash
-python -m venv .venv
+git clone https://github.com/levienbang/yolo11.git
+cd yolo11
+
+# macOS
+python3.11 -m venv .venv
 source .venv/bin/activate
+
+# Windows (Command Prompt)
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+
 pip install -r requirements.txt
-mkdir -p weights/yolo-nano weights/yolo-large
-python -c "from ultralytics import YOLO; YOLO('weights/yolo-nano/yolo11n-seg.pt'); YOLO('weights/yolo-large/yolo11l-seg.pt')"
 ```
 
-Các kết quả chính dùng trọng số COCO huấn luyện sẵn. Thử nghiệm fine-tune của nhóm chưa cho cải thiện nên không dùng để tạo các bảng kết quả này.
+Trọng số YOLO11 tự tải về ở lần chạy đầu.
 
-## Chạy chương trình
+## Chạy
 
 ```bash
-# Video do người dùng cung cấp; kết quả dùng Graham và ByteTrack
-python run_yolo11l_seg.py --input videos/traffic-night.mp4 --algorithm ograham --output-dir outputs/traffic-night-large
+# Ảnh: mặc định chạy 5 ảnh trong bộ dữ liệu có sẵn, kết quả ở outputs/demo-images/
+python demo_image.py
+python demo_image.py --input duong/dan/anh.jpg
 
-# So sánh cả hai thuật toán trên video
-python run_yolo11l_seg.py --input videos/traffic-night.mp4 --algorithm both --output-dir outputs/traffic-night-both
+# Video
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm ograham --output-dir outputs/video-1
 
-# Đánh giá hai mô hình trên bộ Việt Nam
+# Đánh giá trên 100 ảnh Việt Nam có nhãn
 python evaluate_yolo11l_seg.py
-python evaluate_yolo11n_seg.py
-
-# So sánh IoU và số đỉnh của ba loại bao trên nhãn chuẩn
-python scripts/compare_shape_vertices.py
-
-# Đo thời gian dựng bao
-python scripts/benchmark_hulls.py --output-dir outputs/benchmark/lan-moi
-
-# Kiểm thử
-python -m unittest discover -s tests -v
 ```
 
-Video không kèm theo repo; truyền đường dẫn video của bạn bằng `--input`. Có thể dùng `--max-frames 30` để chạy thử. `--device auto` mặc định chọn CUDA, Apple MPS hoặc CPU; có thể chỉ định `--device cpu`, `mps` hoặc `0`.
+Dữ liệu: `datasets/vietnam-seg-review-100/` gồm 100 ảnh với 540 xe có nhãn polygon, lấy từ Roboflow, giấy phép CC BY 4.0.
 
-Mỗi lượt đánh giá nên dùng thư mục mới qua `--output-dir`. Với video, chỉ dùng `--overwrite` khi muốn thay đầu ra cũ.
+## Thư viện chính và giấy phép
 
-Chạy kiểm thử, benchmark, đánh giá hai mô hình, tạo hình và video (nếu có):
+| Thư viện | Giấy phép |
+|---|---|
+| Ultralytics 8.4.37 (YOLO11, ByteTrack) | AGPL-3.0 |
+| PyTorch 2.10, torchvision 0.25 | BSD-3-Clause |
+| OpenCV 4.13 | Apache-2.0 |
+| NumPy 2.4 | BSD-3-Clause |
+| Matplotlib 3.10 | PSF (kiểu BSD) |
+| PyYAML 6.0, lap 0.5 | MIT, BSD-2-Clause |
 
-```bash
-TAG=ban-cuoi DEVICE=auto ./run_experiments.sh
-# Có thể chọn Python và video:
-PY=python VIDEO=/duong/dan/video.mp4 TAG=lan-moi ./run_experiments.sh
-```
-
-## Dữ liệu và kết quả
-
-Bộ Việt Nam gồm 100 ảnh với 540 phương tiện: 179 car, 110 truck, 26 bus, 225 motorcycle. Nhãn polygon, thông tin nguồn và danh sách ảnh nằm trong thư mục dữ liệu; nguồn Roboflow theo giấy phép CC BY 4.0. Tệp `datasets/pickup_relabel.csv` lưu thay đổi nhãn để tái lập đúng số liệu.
-
-Kết quả tham chiếu nằm ở `results/evaluation/` và `results/benchmark/`. Đây là kết quả trên ảnh dùng mô hình huấn luyện sẵn; hình minh hoạ video YOLO11-l, ByteTrack và Graham nằm trong `report/overleaf/figs/video_preview_night.jpg`. Các chỉ số tracking không được suy ra từ bảng đánh giá ảnh.
-
-Các phép đo thời gian phụ thuộc máy. Trọng số, video, cache và toàn bộ ảnh đầu ra được giữ cục bộ, không đẩy lên GitHub.
+Mã nguồn phát hành theo **GNU AGPL-3.0-or-later** (xem [`LICENSE`](LICENSE)), vì chương trình dùng Ultralytics vốn theo AGPL-3.0. Đầu mỗi tệp mã nguồn đều ghi `SPDX-License-Identifier: AGPL-3.0-or-later`.

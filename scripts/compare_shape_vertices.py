@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Compare IoU and turning-vertex counts on the same ground-truth vehicle masks.
 
 No inference is needed. This reproduces the report's shape-representation table
@@ -45,7 +48,7 @@ def vertex_count(polygon):
 
 def measure(dataset):
     names = names_from_yaml(dataset / 'dataset.yaml')
-    with (dataset / 'manifest.csv').open() as stream:
+    with (dataset / 'manifest.csv').open(encoding='utf-8') as stream:
         manifest = list(csv.DictReader(stream))
     rows = []
     for item in manifest:
@@ -97,7 +100,7 @@ def main():
     rows = measure(args.dataset)
     summary = summarize(rows)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    with (args.output_dir / 'per_object.csv').open('w', newline='') as stream:
+    with (args.output_dir / 'per_object.csv').open('w', newline='', encoding='utf-8') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
@@ -105,7 +108,7 @@ def main():
                            'turning vertices excluding closure and straight continuations; '
                            'arithmetic means over vehicles, not means of class means.',
                   summary=summary)
-    (args.output_dir / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')
+    (args.output_dir / 'summary.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(summary, indent=2))
 
 

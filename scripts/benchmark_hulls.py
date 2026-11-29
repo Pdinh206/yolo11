@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Controlled speed benchmark: QuickHull vs O-Graham orthogonal hull.
 
 Two inputs: synthetic point sets of growing n (uniform square, circle boundary)
@@ -43,7 +46,7 @@ def synthetic(kind, n, rng, size=4000):
 
 def real_contours(dataset):
     names = names_from_yaml(dataset/'dataset.yaml')
-    with (dataset/'manifest.csv').open() as f:
+    with (dataset/'manifest.csv').open(encoding='utf-8') as f:
         rows = list(csv.DictReader(f))
     contours = []
     for row in rows:
@@ -94,13 +97,13 @@ def main():
                     for a, v in real.items()}
     real_summary['ograham_faster_ratio_median'] = float(np.median(np.array(real['quickhull'])/np.array(real['ograham'])))
 
-    with (args.output_dir/'synthetic.csv').open('w', newline='') as f:
+    with (args.output_dir/'synthetic.csv').open('w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
     (args.output_dir/'summary.json').write_text(json.dumps(
         dict(settings=vars(args) | {'dataset': str(args.dataset), 'output_dir': str(args.output_dir)},
-             real_contours=real_summary), indent=2, default=str))
+             real_contours=real_summary), indent=2, default=str), encoding='utf-8')
 
     import matplotlib
     matplotlib.use('Agg')

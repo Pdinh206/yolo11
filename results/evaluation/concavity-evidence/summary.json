@@ -1,0 +1,13 @@
+{
+  "images": 100,
+  "pairs": 387,
+  "device": "cpu",
+  "weights_sha256": "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872",
+  "manifest_sha256": "d2f1b339a63114eb08a7943cc5caeba7051d1c89ed17e9604c00c8481d2c7546",
+  "mask_mean_iou": 0.8446260788927176,
+  "hull_mean_iou": 0.8060929013197775,
+  "worse": 319,
+  "equal": 12,
+  "better": 56,
+  "protocol": "Same GT pairing as compare_mask_hull.py: confidence >= .20, same class, YOLO mask IoU >= .50; fixed pairs for both regions; imgsz=960, retina_masks=True, NMS=.7. IoU, Dice, precision, recall are pixel metrics per paired object, not AP or detection F1."
+}

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Catalog polygon-only Vietnam images, then prepare a visually reviewed set."""
 import argparse
 import csv
@@ -20,7 +23,7 @@ from vehicle_pipeline.vehicle_benchmark import CLASSES, image_digest
 def load_polygons(path, names, shape):
     targets=[]
     h,w=shape
-    for number,line in enumerate(path.read_text().splitlines(),1):
+    for number,line in enumerate(path.read_text(encoding='utf-8').splitlines(),1):
         if not line.strip(): continue
         values=np.array([float(v) for v in line.split()])
         if not np.all(np.isfinite(values)) or values[0]!=int(values[0]) or int(values[0]) not in names:
@@ -43,7 +46,7 @@ def load_polygons(path, names, shape):
 
 
 def names_from_yaml(path):
-    names=yaml.safe_load(path.read_text())['names']
+    names=yaml.safe_load(path.read_text(encoding='utf-8'))['names']
     return dict(enumerate(names)) if isinstance(names,list) else {int(k):v for k,v in names.items()}
 
 
@@ -104,7 +107,7 @@ def suggest(rows):
 
 
 def write_csv(path,rows):
-    with path.open('w',newline='') as f:
+    with path.open('w',newline='', encoding='utf-8') as f:
         writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
 
 
@@ -129,7 +132,7 @@ def sheets(rows,names,out):
 
 
 def validate(dataset):
-    with (dataset/'manifest.csv').open() as f: rows=list(csv.DictReader(f))
+    with (dataset/'manifest.csv').open(encoding='utf-8') as f: rows=list(csv.DictReader(f))
     if len(rows)!=100 or Counter(r['difficulty'] for r in rows)['easy']!=70:
         raise ValueError('Require exactly 100 images, 70 visually reviewed easy')
     names=names_from_yaml(dataset/'dataset.yaml'); seen=set();counts=Counter()
@@ -160,10 +163,10 @@ def main():
         write_csv(args.review_dir/'catalog.csv',rows)
         selected=suggest(rows);write_csv(args.review_dir/'provisional.csv',selected)
         sheets(selected,names,args.review_dir/'provisional_sheets')
-        (args.review_dir/'catalog_summary.json').write_text(json.dumps(dict(candidates=len(rows),excluded=excluded),indent=2))
+        (args.review_dir/'catalog_summary.json').write_text(json.dumps(dict(candidates=len(rows),excluded=excluded),indent=2), encoding='utf-8')
         print(json.dumps(dict(candidates=len(rows),excluded=excluded,provisional_instances=dict(zip(CLASSES,map(int,sum((np.array([r[n] for n in CLASSES]) for r in selected),np.zeros(4,int)))))),indent=2));return
     if args.output_dir.exists():raise FileExistsError(args.output_dir)
-    with args.review_csv.open() as f: reviewed=list(csv.DictReader(f))
+    with args.review_csv.open(encoding='utf-8') as f: reviewed=list(csv.DictReader(f))
     if len(reviewed)!=100 or sum(r['difficulty']=='easy' for r in reviewed)!=70:raise ValueError('Need 100 reviewed images, 70 easy')
     if any(not r['review_notes'] or 'PROVISIONAL' in r['review_notes'] for r in reviewed):raise ValueError('Visual review required')
     (args.output_dir/'images').mkdir(parents=True);(args.output_dir/'labels').mkdir()
@@ -173,17 +176,17 @@ def main():
         filename=image.name;label_name=image.with_suffix('.txt').name
         shutil.copy2(image,args.output_dir/'images'/filename)
         lines=[str(t['class_id'])+' '+' '.join(f'{v:.10f}' for v in t['points'].ravel()) for t in targets]
-        (args.output_dir/'labels'/label_name).write_text('\n'.join(lines)+'\n')
+        (args.output_dir/'labels'/label_name).write_text('\n'.join(lines)+'\n', encoding='utf-8')
         manifest.append(dict(filename=filename,difficulty=row['difficulty'],source_dataset='vietnam_traffic',source_split=row['source_split'],
             original_image_path=row['image'],original_label_path=row['label'],image_path='images/'+filename,label_path='labels/'+label_name,
             sha256=image_digest(image),vehicle_instances=len(targets),**{n:row[n] for n in CLASSES},review_notes=row['review_notes']))
     write_csv(args.output_dir/'manifest.csv',manifest)
-    (args.output_dir/'dataset.yaml').write_text(yaml.safe_dump(dict(path=str(args.output_dir.resolve()),val='images',nc=4,names=CLASSES)))
+    (args.output_dir/'dataset.yaml').write_text(yaml.safe_dump(dict(path=str(args.output_dir.resolve()),val='images',nc=4,names=CLASSES)), encoding='utf-8')
     summary=validate(args.output_dir)
-    summary.update(source=str(args.source.resolve()),source_url=yaml.safe_load((args.source/'data.yaml').read_text()).get('roboflow',{}).get('url'),
+    summary.update(source=str(args.source.resolve()),source_url=yaml.safe_load((args.source/'data.yaml').read_text(encoding='utf-8')).get('roboflow',{}).get('url'),
                    selection='70 visually reviewed little-occlusion easy; remaining 30 reviewer discretion; no model predictions used',
                    leakage='Exact duplicates excluded within source. Friend fine-tuning dataset unavailable: train/eval leakage unverified.')
-    (args.output_dir/'selection.json').write_text(json.dumps(summary,indent=2))
+    (args.output_dir/'selection.json').write_text(json.dumps(summary,indent=2), encoding='utf-8')
     sheet_rows=[dict(r,image=str(args.output_dir/r['image_path']),label=str(args.output_dir/r['label_path'])) for r in manifest]
     sheets(sheet_rows,dict(enumerate(CLASSES)),args.output_dir/'contact_sheets')
     print(json.dumps(summary,indent=2))

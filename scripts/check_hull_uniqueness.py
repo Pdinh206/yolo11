@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Check on real vehicle point sets that the connected orthogonal hull is unique.
 
 A grid point is in the classical orthogonal hull when each of its four closed
@@ -67,7 +70,7 @@ def main():
     root = compare.DATASETS['vietnam'][0]
     summary = {'label_masks': summarize([inspect(c) for c in real_contours(root)])}
     device = resolve_device(args.device)
-    with (root/'manifest.csv').open() as f:
+    with (root/'manifest.csv').open(encoding='utf-8') as f:
         manifest = list(csv.DictReader(f))
     for size, weights in compare.MODELS.items():
         model = YOLO(str(weights))
@@ -80,7 +83,7 @@ def main():
                      if len(np.unique(np.asarray(p['points'], np.int32), axis=0)) >= 2]
         summary[f'predicted_masks_{size}'] = summarize(rows)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(summary, indent=2))
+    args.output.write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps(summary, indent=2))
 
 

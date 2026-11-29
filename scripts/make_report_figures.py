@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Draw the report's mask-versus-hull chart and speed chart from saved results."""
 import argparse
 import csv
@@ -23,7 +26,7 @@ def style(ax):
 
 
 def quality(evaluation, path):
-    overall = json.loads((evaluation/'vietnam-seg-100-large/metrics.json').read_text())['overall']
+    overall = json.loads((evaluation/'vietnam-seg-100-large/metrics.json').read_text(encoding='utf-8'))['overall']
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     width = .36
     for m, (key, name, color) in enumerate(METRICS):
@@ -43,7 +46,7 @@ def quality(evaluation, path):
 
 
 def speed(csv_path, path):
-    with open(csv_path, newline='') as f:
+    with open(csv_path, newline='', encoding='utf-8') as f:
         rows = list(csv.DictReader(f))
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.6), sharey=True)
     methods = [('quickhull', 'QuickHull', '#2a78d6', 'o'), ('ograham', 'Graham', '#eb6834', 's')]

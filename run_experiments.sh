@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Tái lập số liệu báo cáo vào outputs/<TAG>/.
 # PY=python DEVICE=auto VIDEO=/path/video.mp4 TAG=lan-moi ./run_experiments.sh
 set -euo pipefail

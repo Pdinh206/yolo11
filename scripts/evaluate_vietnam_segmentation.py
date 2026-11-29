@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Evaluate reviewed Vietnam polygon GT with the existing YOLO orthogonal hulls."""
 import argparse
 import csv
@@ -119,7 +122,7 @@ def main(default_model=None, default_output=None):
         parser.error('Require 0 < conf-floor <= conf <= 1')
     if args.output_dir.exists():
         raise FileExistsError('Output exists; choose another --output-dir: '+str(args.output_dir))
-    with (args.dataset/'manifest.csv').open() as f:
+    with (args.dataset/'manifest.csv').open(encoding='utf-8') as f:
         manifest = list(csv.DictReader(f))
     if not manifest or len({r['filename'] for r in manifest}) != len(manifest):
         raise ValueError('Manifest must contain unique images')
@@ -274,9 +277,9 @@ def main(default_model=None, default_output=None):
     write_csv(args.output_dir/'difficulty_metrics.csv',by_difficulty)
     write_csv(args.output_dir/'confidence_curve.csv',curve)
     write_csv(args.output_dir/'per_image.csv',per_image)
-    (args.output_dir/'metrics.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False))
+    (args.output_dir/'metrics.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False), encoding='utf-8')
     raw_records = [{**{k:v for k,v in r.items() if k!='ious'},'ious':{m:v.tolist() for m,v in r['ious'].items()}} for r in records]
-    (args.output_dir/'prediction_records.json').write_text(json.dumps(raw_records))
+    (args.output_dir/'prediction_records.json').write_text(json.dumps(raw_records), encoding='utf-8')
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc
+# Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và mục Giấy phép trong README.
 """Same-vehicle comparison of the YOLO mask and regions derived from it.
 
 For confidence >= 0.20: compactness (contour points, hull vertices), mask topology
@@ -166,7 +169,7 @@ def scene_figure(rows, path):
 
 
 def selected_scenes(per_image, dataset):
-    with open(per_image, newline='') as f:
+    with open(per_image, newline='', encoding='utf-8') as f:
         rows = [r for r in csv.DictReader(f) if r['method'] == 'yolo_mask']
     key = lambda r: (float(r['f1']), -int(r['fn']), -int(r['fp']))
     if dataset == 'vietnam':
@@ -189,7 +192,7 @@ def main():
     summary, crops, scenes = {}, [], []
     for dataset in args.datasets:
         root, load_gt = DATASETS[dataset]
-        with (root/'manifest.csv').open() as f:
+        with (root/'manifest.csv').open(encoding='utf-8') as f:
             manifest = list(csv.DictReader(f))
         for size, weights in MODELS.items():
             model = YOLO(str(weights))
@@ -249,7 +252,7 @@ def main():
                     scenes.append(('Việt Nam: '+label, image, targets,
                                    predict(model, classes, names, image, device)))
                     print('scene', label, picked['filename'], picked['f1'], flush=True)
-    (args.output_dir/'compare_mask_hull.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    (args.output_dir/'compare_mask_hull.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding='utf-8')
     rows = []
     for c, name in enumerate(CLASSES):
         group = sorted((x for x in crops if x['cls'] == c), key=lambda x: x['iou']['hull'])
