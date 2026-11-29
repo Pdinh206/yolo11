@@ -1,6 +1,10 @@
 # Nhận dạng các loại xe trên đường phố bằng YOLO kết hợp bao lồi trực giao
 
-Nhóm: Lê Viễn Bằng, Nguyễn Thành Long, Đinh Hữu Phúc.
+Đồ án cơ sở trong Khoa học dữ liệu, lớp **UD24KDL1**, Khoa Khoa học Ứng dụng, Trường Đại học Bách Khoa TP. Hồ Chí Minh.
+
+- **Giảng viên hướng dẫn:** GS. Phan Thành An, TS. Phong Thị Thu Huyền, ThS. Trần Anh Dũng
+- **Sinh viên:** Lê Viễn Bằng (2410323), Nguyễn Thành Long (2411931), Đinh Hữu Phúc (2412701)
+- **Liên hệ:** bang.le18@hcmut.edu.vn
 
 YOLO11-seg nhận dạng `car`, `truck`, `bus`, `motorcycle`; từ mặt nạ mỗi xe, chương trình dựng bao lồi trực giao bằng thuật toán Graham (mặc định, nhanh hơn) hoặc QuickHull (`--algorithm quickhull`).
 
