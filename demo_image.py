@@ -34,12 +34,14 @@ def main():
     p.add_argument('--input', type=Path, default=ROOT / 'datasets/vietnam-seg-review-100/images',
                    help='Một ảnh hoặc một thư mục ảnh')
     p.add_argument('--model', choices=MODELS, default='large')
-    p.add_argument('--algorithm', choices=['ograham', 'quickhull'], default='ograham')
+    p.add_argument('--algorithm', choices=['ograham', 'quickhull', 'obeta'], default='ograham')
+    p.add_argument('--beta', type=float, default=45.0, help='Góc beta (độ) cho obeta')
     p.add_argument('--limit', type=int, default=5, help='Số ảnh tối đa; 0 = tất cả')
     p.add_argument('--conf', type=float, default=0.25)
     p.add_argument('--device', default='auto', help='auto, cpu, mps hoặc chỉ số GPU CUDA')
     p.add_argument('--output-dir', type=Path, default=ROOT / 'outputs/demo-images')
     args = p.parse_args()
+    tag = f'obeta{args.beta:g}' if args.algorithm == 'obeta' else args.algorithm
 
     import cv2
     import numpy as np
@@ -79,15 +81,15 @@ def main():
                     continue
                 name = names[int(cls)]
                 counts[name] += 1
-                hull = compute_hull(points, args.algorithm)
+                hull = compute_hull(points, args.algorithm, args.beta)
                 cv2.polylines(image, [hull.reshape(-1, 1, 2)], True, COLORS[name], 2)
                 x, y = hull[:, 0].min(), hull[:, 1].min()
                 cv2.putText(image, f'{name} {score:.2f}', (int(x), max(15, int(y) - 5)),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.5, COLORS[name], 1, cv2.LINE_AA)
         summary = '  '.join(f'{n}:{c}' for n, c in counts.items())
-        cv2.putText(image, f'{args.algorithm}  {summary}', (10, 28),
+        cv2.putText(image, f'{tag}  {summary}', (10, 28),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2, cv2.LINE_AA)
-        out = args.output_dir / f'{path.stem}_{args.algorithm}.jpg'
+        out = args.output_dir / f'{path.stem}_{tag}.jpg'
         cv2.imencode('.jpg', image)[1].tofile(str(out))
         print(f'{path.name}: {summary}')
     print(f'Ảnh kết quả: {args.output_dir.resolve()}')
