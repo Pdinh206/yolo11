@@ -339,43 +339,4 @@ Hai chỉ số này thường đánh đổi nhau: báo nhiều hơn thì ít b�
 
 \paragraph{Hai ngưỡng có vai trò khác nhau.}
 Ngưỡng \emph{độ tin cậy} (confidence) quyết định giữ lại dự đoán nào; ngưỡng \emph{IoU} quyết định một dự đoán khớp nhãn đến mức nào thì được tính là đúng.
-Precision, Recall và F1 ở trên được tính tại một ngưỡng confidence cố định. AP tổng hợp kết quả khi thay đổi ngưỡng confidence, còn ngưỡng IoU được giữ cố định trong mỗi lần tính AP.
-
-\paragraph{AP: đánh giá một lớp xe tại một ngưỡng IoU.}
-Gọi $\mathrm{AP}_c(t)$ là AP của lớp $c$ khi dùng ngưỡng IoU $t$, chẳng hạn lớp \texttt{car} tại $t=0{,}50$.
-Các dự đoán của lớp đó được xếp theo confidence từ cao xuống thấp. Lần lượt giữ thêm từng dự đoán và tính lại Precision, Recall từ số TP, FP và FN tương ứng, ta thu được các điểm trên đường cong Precision--Recall~\cite{everingham2010voc,padilla2021metrics}.
-Dự đoán được tính TP khi ghép đúng lớp, có IoU $\ge t$ và nhãn đó chưa được ghép với dự đoán trước.
-
-Khi thay đổi ngưỡng confidence, ta chỉ thu được một số cặp Precision--Recall, không nhất thiết có đủ 101 mốc Recall dùng để tính AP. Vì vậy, tại mỗi mốc Recall $r$, lấy Precision lớn nhất trong các kết quả có Recall bằng hoặc cao hơn $r$:
-\begin{equation}
-  P^*_{c,t}(r)=\max_{j:\,R_j\ge r} P_j,
-  \label{eq:ap_precision}
-\end{equation}
-trong đó $(R_j,P_j)$ là cặp Recall và Precision khi giữ $j$ dự đoán đầu tiên của lớp $c$, với ngưỡng IoU $t$.
-Đây là bước \emph{nội suy Precision}. Ví dụ, nếu từ Recall 50\% trở lên có các giá trị Precision 70\%, 80\% và 60\%, thì $P^*_{c,t}(0{,}50)=80\%$.
-
-Theo cách tính COCO, AP là trung bình của Precision nội suy tại 101 mốc Recall: $0;\ 0{,}01;\ \ldots;\ 1$~\cite{padilla2021metrics}:
-\begin{equation}
-  \mathrm{AP}_c(t)=\frac{
-    P^*_{c,t}(0)+P^*_{c,t}(0{,}01)+\cdots+P^*_{c,t}(1)
-  }{101}.
-  \label{eq:ap_101}
-\end{equation}
-AP biểu diễn diện tích dưới đường cong Precision--Recall; AP cao khi mô hình tìm được nhiều xe của lớp đó mà vẫn ít báo sai.
-Báo cáo tính AP bằng công thức~\eqref{eq:ap_101} trên các dự đoán có confidence từ 0,001 trở lên.
-
-\paragraph{mAP: lấy trung bình AP của các lớp.}
-Với $C$ lớp được đánh giá, giữ nguyên ngưỡng IoU $t$ rồi lấy trung bình AP của các lớp:
-\begin{equation}
-  \mathrm{mAP}(t)=\frac{1}{C}\sum_{c=1}^{C}\mathrm{AP}_c(t).
-  \label{eq:map_classes}
-\end{equation}
-Trong đánh giá toàn bộ dữ liệu của đồ án, $C=4$, tương ứng với \texttt{car}, \texttt{truck}, \texttt{bus} và \texttt{motorcycle}.
-Hai chỉ số được báo cáo là:
-\begin{align}
-  \mathrm{mAP50} &= \mathrm{mAP}(0{,}50),
-  \label{eq:map50}\\
-  \mathrm{mAP50\text{--}95} &= \frac{1}{10}\sum_{j=0}^{9}
-  \mathrm{mAP}(0{,}50+0{,}05j).
-  \label{eq:map5095}
-\end{align}
+Precision, Recall và F1 được tính tại một ngưỡng confidence cố định.
