@@ -120,11 +120,11 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 \end{acknowledgments}
 
 \begin{abstract}
-Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn vùng xe bằng bao lồi trực giao dựng từ mặt nạ của YOLO. Hai mô hình YOLO11-n và YOLO11-l huấn luyện sẵn được dùng nguyên trạng trong các thí nghiệm và được so sánh sơ bộ trên 100 ảnh giao thông Việt Nam có nhãn polygon. YOLO11-l cho mặt nạ tốt hơn, rõ nhất ở xe máy, nên được chọn cho các thí nghiệm về bao.
+Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn mỗi xe bằng hai sản phẩm dựng từ tập điểm biên: hộp bao và bao $O_\beta$-lồi liên thông (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn polygon.
 
-Khi dựng từ mặt nạ nhãn, bao lồi trực giao khớp với hình dạng xe tốt hơn bao lồi thông thường và hình chữ nhật bao. Khi dựng từ mặt nạ dự đoán, bao vẫn sát nhãn hơn hai cách biểu diễn này nhưng thấp hơn chính mặt nạ YOLO, vì bao được dựng từ mặt nạ và lấp thêm các phần lõm. Đổi lại, bao luôn là một vùng liền khối, không lỗ.
+Đồ án không dùng bao để phân loại lại xe mà tập trung vào việc YOLO chưa giải quyết: khi hộp của hai xe đè nhau, hai phát hiện đó có phải hai xe riêng không. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%, và trên dự đoán của YOLO11-l tách được 31,6\% số cặp hai xe khác nhau có hộp giao nhau (hộp: 0\%) mà vẫn gộp đúng mọi cặp dự đoán trùng. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
 
-Đồ án sử dụng hai bản cài đặt dựng bao: bản QuickHull và bản Graham. Hai bản cho cùng vùng bao trên dữ liệu đã kiểm tra, và bản Graham nhanh hơn trên đường biên xe thật. Đây là so sánh giữa hai bản cài đặt của nhóm, chưa phải so sánh với O-Quickhull gốc. Phần dùng đặc trưng bao lồi để sửa lỗi phân loại chưa được đánh giá và thuộc hướng phát triển.
+Đồ án sử dụng hai bản cài đặt dựng bao lồi trực giao, QuickHull và Graham, cùng mã Algorithm 1 cho bao $O_\beta$-lồi do TS. Phong Thị Thu Huyền cung cấp. Bản Graham nhanh hơn trên đường biên xe thật và được chọn cho chuỗi xử lý.
 \end{abstract}
 
 \tableofcontents

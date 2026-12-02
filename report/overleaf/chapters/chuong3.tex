@@ -44,9 +44,8 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
 Hệ thống có hai chế độ chạy:
 \begin{enumerate}
   \item \textbf{Chế độ video}: gọi \texttt{model.track()} để chạy YOLO11-seg cùng ByteTrack, rồi chỉ dựng bao cho các đối tượng
-        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Kết quả được vẽ ra hai video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
-  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Sáu loại đầu ra (hộp, vùng hình chữ nhật, bao lồi thường, mặt nạ YOLO, hai bản cài đặt bao trực giao)
-        được so với nhãn để xuất số liệu, biểu đồ, ảnh đối chiếu.
+        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Tuỳ chọn \texttt{--algorithm} cho phép dựng bao trực giao (\texttt{ograham}, \texttt{quickhull}) hoặc bao $O_\beta$-lồi (\texttt{obeta --beta}). Kết quả được vẽ ra video riêng cho từng loại bao và đặc trưng hình học của từng đối tượng được ghi ra CSV.
+  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá chất lượng mặt nạ để chọn mô hình, đo tốc độ hai bản cài đặt, và thí nghiệm tách/gộp so sánh hộp với bao (\texttt{scripts/split\_merge\_experiment.py}).
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
 

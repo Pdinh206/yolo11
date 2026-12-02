@@ -76,7 +76,6 @@ def main():
     parser.add_argument('--output-dir', type=Path, required=True)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    quality(args.evaluation_dir, args.output_dir/'mask_vs_hull_map.png')
     speed(args.speed_csv, args.output_dir/'hull_speed.png')
 
 

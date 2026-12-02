@@ -4,8 +4,7 @@
 |---|---|
 | `evaluation/vietnam-seg-100-large/` | Chất lượng YOLO11-l: JSON tổng hợp, CSV theo lớp, ảnh và ngưỡng độ tin cậy |
 | `evaluation/vietnam-seg-100-nano/` | Kết quả YOLO11-n dùng để chọn mô hình |
-| `evaluation/compare-mask-hull/` | Số liệu so sánh mặt nạ và vùng bao |
-| `shape/` | IoU và số đỉnh của ba loại bao trên 540 xe, gồm CSV từng xe để kiểm tra lại |
+| `split-merge/` | Thí nghiệm tách/gộp khi hộp của hai xe đè nhau: hộp so với bao (tiêu chí ρ_B, ρ_H, τ_H, độ chính xác tách); `gap5/`, `gap20/` là kiểm tra theo ngưỡng "gần nhau" |
 | `benchmark/hull-speed/` | JSON tổng hợp và CSV thời gian dựng bao |
 
 Các hình đã dùng chỉ giữ một bản trong `report/overleaf/figs/`. Không giữ ảnh kết quả lặp lại hay đầu ra chạy thử cũ.

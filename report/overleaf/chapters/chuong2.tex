@@ -137,6 +137,25 @@ Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích
 \paragraph{Tính duy nhất của bao.}
 Một tập điểm có thể có nhiều bao lồi trực giao liên thông hợp lệ~\cite{an2021ograham,nguyen2022quickhull}. Hai bản cài đặt dùng quy tắc nối cố định để tạo đầu ra. Quy tắc nối cố định không tự bảo đảm bao tối tiểu và duy nhất trên mọi tập điểm.
 
+\subsection{Bao $O_\beta$-lồi liên thông ($\beta$-hull)}
+\label{sec:obeta}
+
+Bao lồi trực giao dùng hai hướng: ngang và dọc. Tổng quát hoá, với góc $\beta\in(0,\pi)$, ta dùng hai hướng: hướng ngang $e_1$ và hướng $e_\beta$ tạo với trục hoành góc $\beta$~\cite{obeta2026manuscript}.
+Một tập được gọi là \emph{$O_\beta$-lồi} nếu giao của nó với mỗi đường thẳng song song $e_1$ hoặc $e_\beta$ là rỗng, một điểm hoặc một đoạn thẳng.
+Khi $\beta=\pi/2$, ta có đúng khái niệm lồi trực giao ở trên; khi $\beta=\pi/4$, các cạnh của bao nằm ngang hoặc nghiêng $45^\circ$.
+
+Ký hiệu $O_\beta H(P)$ là giao của mọi tập $O_\beta$-lồi chứa $P$. Tập này có thể \emph{không liên thông}; khi đó $P$ có nhiều bao $O_\beta$-lồi liên thông hợp lệ, tức bao không duy nhất.
+Bản thảo~\cite{obeta2026manuscript} chứng minh:
+\begin{itemize}
+  \item \textbf{Khoảng duy nhất.} Tập các góc $\beta$ mà $O_\beta H(P)$ liên thông là một khoảng $U(P)=[\beta_-,\beta_+]$. Với $\beta\in U(P)$, bao liên thông của $P$ là duy nhất (định lý \emph{dichotomy}).
+  \item \textbf{Chứng chỉ.} Khi $\beta\notin U(P)$, thuật toán chỉ ra một cặp điểm (\emph{witness pair}) gây ra chỗ đứt.
+  \item \textbf{Thuật toán kiểu Graham} (Algorithm 1 của bản thảo) dựng bốn ``front'', kiểm tra tính liên thông và trả về bốn chuỗi bậc thang trong thời gian $O(n\log n)$.
+        Với toạ độ nguyên và vector hướng nguyên (ví dụ $(1,1)$ cho $45^\circ$), mọi phép tính là số nguyên chính xác.
+\end{itemize}
+Đồ án dùng nguyên mã Algorithm 1 do TS. Phong Thị Thu Huyền cung cấp (\texttt{obeta\_graham.py}); mã này tự kiểm tra trên 3\,000 tập điểm ngẫu nhiên, không sai khác so với định nghĩa.
+
+Hệ quả cho ứng dụng: nếu chọn $\beta$ tuỳ ý, bao của \emph{một} xe có thể bị đứt thành nhiều mảnh, tức hệ thống tự tách nhầm một xe làm hai. Vì vậy $\beta$ cần được chọn trong $\bigcap_i U(P_i)$ của các xe đang xét.
+
 \section{Bản QuickHull của nhóm}
 \label{sec:quickhull}
 

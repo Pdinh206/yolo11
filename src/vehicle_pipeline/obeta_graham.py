@@ -5,7 +5,7 @@
 # GVHD: GS. Phan Thành An, TS. Phong Thị Thu Huyền, ThS. Trần Anh Dũng
 # Sinh viên: Lê Viễn Bằng (2410323), Nguyễn Thành Long (2411931), Đinh Hữu Phúc (2412701)
 # Liên hệ: bang.le18@hcmut.edu.vn
-# Mã gốc Algorithm 1 do nhóm hướng dẫn cung cấp kèm bản thảo bên dưới; nhóm sinh viên chỉ thêm
+# Mã gốc Algorithm 1 do TS. Phong Thị Thu Huyền cung cấp kèm bản thảo bên dưới; nhóm sinh viên chỉ thêm
 # header này và chuyển import scipy vào self-test. Ghép đa giác cho pipeline: hull_common.obeta_polygon.
 """Graham-type algorithm for the connected O_beta-convex hull (Algorithm 1 of the manuscript),
 in one self-contained file. Uses numpy; scipy is used by the self-test, matplotlib only by plot().

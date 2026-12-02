@@ -24,13 +24,13 @@ echo "1/4 Kiểm thử"
 "$PY" -m unittest discover -s tests -v
 
 echo "2/4 So sánh hình dạng và đo tốc độ QuickHull, Graham"
-"$PY" scripts/compare_shape_vertices.py --output-dir "$OUT/shape"
 "$PY" scripts/benchmark_hulls.py --output-dir "$OUT/benchmark/hull-speed"
 
 echo "3/4 Đánh giá 100 ảnh Việt Nam và tạo hình"
 "$PY" scripts/evaluate_vietnam_segmentation.py --model "$NANO" --device "$DEVICE" --output-dir "$OUT/evaluation/vietnam-seg-100-nano"
 "$PY" scripts/evaluate_vietnam_segmentation.py --model "$LARGE" --device "$DEVICE" --output-dir "$OUT/evaluation/vietnam-seg-100-large"
-"$PY" scripts/compare_mask_hull.py --evaluation-dir "$OUT/evaluation" --device "$DEVICE" --output-dir "$OUT/evaluation/compare-mask-hull"
+"$PY" scripts/split_merge_experiment.py --device "$DEVICE" --output-dir "$OUT/split-merge"
+"$PY" scripts/make_split_merge_figures.py --output-dir "$OUT/figures"
 "$PY" scripts/make_report_figures.py --evaluation-dir "$OUT/evaluation" --speed-csv "$OUT/benchmark/hull-speed/synthetic.csv" --output-dir "$OUT/figures"
 
 echo "4/4 Video demo với ByteTrack"

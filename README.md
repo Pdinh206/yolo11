@@ -48,6 +48,9 @@ python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm ograham-obeta 
 python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm obeta --beta 45 --device 0 --show --output-dir outputs/video-4
 # Đánh giá trên 100 ảnh Việt Nam có nhãn
 python evaluate_yolo11l_seg.py
+
+# Thí nghiệm chính: tách/gộp khi hộp của hai xe đè nhau (hộp so với bao)
+python scripts/split_merge_experiment.py
 ```
 
 Dữ liệu: `datasets/vietnam-seg-review-100/` gồm 100 ảnh với 540 xe có nhãn polygon, lấy từ Roboflow, giấy phép CC BY 4.0.
