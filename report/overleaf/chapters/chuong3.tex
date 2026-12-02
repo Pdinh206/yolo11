@@ -15,13 +15,13 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
   % Chế độ video
   \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
   \node (pv)   [nk]  at (-3.2,-5.9) {Đường biên mặt nạ\\ $\rightarrow$ tập điểm $P$\\ (thiếu mặt nạ: vẽ hộp)};
-  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng\\ hai bản cài đặt};
+  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao trực giao\\ hoặc bao $O_\beta$-lồi};
   \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID + bao;\\ CSV đặc trưng};
   % Chế độ đánh giá
-  \node (pe)   [nk]  at (3.2,-4.5)  {Mọi dự đoán trên ảnh có nhãn\\ (không theo vết)};
-  \node (he)   [nk]  at (3.2,-5.9)  {Đường biên mặt nạ $\rightarrow$ bao\\ trực giao, bao lồi thường};
-  \node (ge)   [nk]  at (3.2,-7.4)  {So từng đầu ra\\ với nhãn chuẩn};
-  \node (oe)   [hd]  at (3.2,-8.8)  {Số liệu, biểu đồ,\\ ảnh đối chiếu};
+  \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và dự đoán\\ trên ảnh (không theo vết)};
+  \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm $\rightarrow$ hộp\\ và bao của từng xe};
+  \node (ge)   [nk]  at (3.2,-7.4)  {Cặp xe gần nhau: quyết định\\ tách/gộp, so với số xe thật};
+  \node (oe)   [hd]  at (3.2,-8.8)  {Tỉ lệ $\rho_B,\rho_H,\tau_H$,\\ tỉ lệ tách/gộp đúng};
   \draw [arrow] (in) -- (yolo);
   \draw [arrow] (yolo) -- (det);
   \draw [arrow] (det.south) -- (trk.north);
@@ -72,7 +72,7 @@ Bảng~\ref{tab:algo_compare} so sánh hai bản cài đặt của nhóm. Bản 
 Chiến lược & Đệ quy một nhánh & Sắp xếp rồi quét một lượt \\
 Độ phức tạp xấu nhất & $O(n^2\log n)$ & $O(n\log n)$ \\
 Bộ nhớ phụ xấu nhất & $O(n^2)$ (danh sách điểm ở mỗi tầng đệ quy) & $O(n)$ \\
-Kết quả trên dữ liệu thử & \multicolumn{2}{c}{Cùng một vùng bao trên dữ liệu thử} \\
+Kết quả trên 540 đường biên xe & \multicolumn{2}{c}{Cùng một vùng bao} \\
 \bottomrule
 \end{tabular}
 \end{table}

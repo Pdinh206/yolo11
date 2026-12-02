@@ -77,38 +77,45 @@
     "pairs": {
       "distinct": 160,
       "same": 27,
-      "distinct_box_overlap": 117
+      "distinct_box_overlap": 117,
+      "distinct_yolo_box_overlap": 125
     },
     "correct_rate": {
       "yolo_box": {
         "distinct": 0.21875,
         "same": 1.0,
-        "distinct_box_overlap": 0.0
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.0
       },
       "box": {
         "distinct": 0.26875,
         "same": 1.0,
-        "distinct_box_overlap": 0.0
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.064
       },
       "hull_90": {
         "distinct": 0.0,
         "same": 1.0,
-        "distinct_box_overlap": 0.0
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.0
       },
       "pair_90": {
         "distinct": 0.5,
         "same": 1.0,
-        "distinct_box_overlap": 0.3162393162393162
+        "distinct_box_overlap": 0.3162393162393162,
+        "distinct_yolo_box_overlap": 0.36
       },
       "hull_45": {
         "distinct": 0.0,
         "same": 1.0,
-        "distinct_box_overlap": 0.0
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.0
       },
       "pair_45": {
         "distinct": 0.50625,
         "same": 1.0,
-        "distinct_box_overlap": 0.3247863247863248
+        "distinct_box_overlap": 0.3247863247863248,
+        "distinct_yolo_box_overlap": 0.368
       }
     },
     "count_mae": {

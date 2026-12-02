@@ -160,7 +160,7 @@ def part_b(images, betas, gap, device, conf):
     keys = ['yolo_box', 'box'] + [f'{r}_{b:g}' for b in betas for r in ('hull', 'pair')]
     # Sự thật độc lập với hộp/bao, lấy từ nhãn: 'distinct' = hai dự đoán ghép với hai nhãn khác nhau
     # (phải tách); 'same' = dự đoán thừa trùng nhãn đã ghép của dự đoán kia (phải gộp).
-    score = {k: {'distinct': [], 'same': [], 'distinct_box_overlap': []} for k in keys}
+    score = {k: {'distinct': [], 'same': [], 'distinct_box_overlap': [], 'distinct_yolo_box_overlap': []} for k in keys}
     counts = {'gt': [], 'yolo': [], **{k: [] for k in keys}}
     for im in images:
         r = model.predict(im['image'], classes=classes, conf=conf, imgsz=960, retina_masks=True,
@@ -207,6 +207,8 @@ def part_b(images, betas, gap, device, conf):
                     score[k]['distinct'].append(not v)
                     if rule['box']:
                         score[k]['distinct_box_overlap'].append(not v)
+                    if rule['yolo_box']:
+                        score[k]['distinct_yolo_box_overlap'].append(not v)
                 elif t == 'same':
                     score[k]['same'].append(v)
         counts['gt'].append(len(im['objs'])); counts['yolo'].append(len(preds))
@@ -227,7 +229,7 @@ def part_b(images, betas, gap, device, conf):
                  'mặt nạ <= %d px. Quy tắc "dính": yolo_box = hộp YOLO giao nhau; box = hộp dựng từ contour giao nhau; '
                  'hull_ = O_beta H(P1 u P2) liên thông; pair_ = bao riêng của hai xe giao nhau. '
                  'distinct: phải tách; same: dự đoán thừa trùng một xe, phải gộp.' % (conf, gap),
-        pairs={t: len(score['box'][t]) for t in ('distinct', 'same', 'distinct_box_overlap')},
+        pairs={t: len(score['box'][t]) for t in ('distinct', 'same', 'distinct_box_overlap', 'distinct_yolo_box_overlap')},
         correct_rate={k: {t: mean(v) for t, v in d.items()} for k, d in score.items()},
         count_mae={k: float(np.mean(np.abs(np.array(v) - gt))) for k, v in counts.items() if k != 'gt'},
         count_exact_rate={k: float(np.mean(np.array(v) == gt)) for k, v in counts.items() if k != 'gt'})

@@ -16,11 +16,10 @@ bản O-Graham đạt $O(n\log n)$; bản QuickHull lấy cảm hứng từ O-Qu
 \begin{itemize}
   \item \textbf{Chọn mô hình.} So sánh sơ bộ cho thấy YOLO11-l cho mặt nạ tốt hơn YOLO11-n ở mọi chỉ số đã đo, rõ nhất ở recall xe máy (65,3\% so với 41,3\%), nên được chọn cho các thí nghiệm.
   \item \textbf{CH1.} Hai bản cài đặt cho cùng một bao trên đường biên xe thật.
-        Bản Graham nhanh hơn khoảng 1,4 lần theo thời gian trung vị trên đường biên xe thật và tới khoảng 40 lần ở trường hợp xấu
-        với 10\,000 điểm. Nhóm chọn bản này cho chuỗi xử lý; kết quả không phải so sánh với O-Quickhull gốc.
-  \item \textbf{CH2.} Trên 540 xe, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách.
+        Bản Graham nhanh hơn khoảng 1,4 lần theo thời gian trung vị trên đường biên xe thật và khoảng 40 lần trên mẫu 10\,000 điểm nằm trên đường tròn. Nhóm chọn bản này cho chuỗi xử lý; kết quả không phải so sánh với O-Quickhull gốc.
+  \item \textbf{CH2.} Trên 540 đường biên nhãn chuẩn, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách.
         Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%,
-        và trên dự đoán YOLO11-l tách được 31,6\% số cặp hai xe khác nhau có hộp giao (hộp: 0\%) mà vẫn gộp đúng 27/27 cặp dự đoán trùng. Kết luận cùng chiều với các ngưỡng ``gần nhau'' 5, 10 và 20 điểm ảnh.
+        và trên dự đoán YOLO11-l tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao (hộp: 0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Kết luận cùng chiều với các ngưỡng ``gần nhau'' 5, 10 và 20 điểm ảnh.
         Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách. Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng so với giữ nguyên đầu ra YOLO.
 \end{itemize}
 

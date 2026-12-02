@@ -39,7 +39,8 @@ Video minh hoạ do nhóm cung cấp quay cảnh giao thông ban đêm, gồm 1\
 Tham số & Giá trị \\
 \midrule
 Kích thước ảnh đầu vào (\texttt{imgsz}) & 960 \\
-Ngưỡng độ tin cậy cho P/R/F1 & 0,20 \\
+Ngưỡng độ tin cậy cho P/R/F1 (chọn mô hình) & 0,20 \\
+Ngưỡng độ tin cậy trong Thí nghiệm 2 & 0,25 \\
 Số phát hiện tối đa mỗi ảnh & 300 \\
 Lớp giữ lại & car, truck, bus, motorcycle \\
 \bottomrule
@@ -201,7 +202,7 @@ $\tau_H$ là tỉ lệ xe mà $O_\beta H(P_i)$ không liên thông, tức lỗi 
 Tiêu chí chính đo trên dự đoán của YOLO11-l (độ tin cậy $\ge 0{,}25$, \texttt{imgsz=960}): dự đoán được ghép với nhãn (IoU mặt nạ $\ge 0{,}5$, một-đối-một, không xét lớp). Sự thật của mỗi cặp dự đoán gần nhau lấy từ nhãn, độc lập với hộp và bao:
 \begin{itemize}
   \item \emph{hai xe khác nhau} (phải tách): hai dự đoán ghép với hai nhãn khác nhau;
-  \item \emph{cùng một xe} (phải gộp): một dự đoán ghép với một nhãn, dự đoán kia không được ghép nhưng có IoU $\ge 0{,}5$ với chính nhãn đó.
+  \item \emph{cùng một xe} (phải gộp): một dự đoán ghép với một nhãn, dự đoán kia không được ghép nhưng nhãn có IoU lớn nhất với nó (IoU $\ge 0{,}5$) chính là nhãn đó. Hai mặt nạ cùng khớp một nhãn như vậy hầu như luôn có điểm ảnh chung, nên đây là trường hợp dễ cho mọi quy tắc dựa trên giao.
 \end{itemize}
 Các cặp không thuộc hai trường hợp trên được loại khỏi phép chấm.
 
@@ -209,7 +210,7 @@ Các cặp không thuộc hai trường hợp trên được loại khỏi phép
 
 Quét $\beta$ từ $5^\circ$ đến $175^\circ$ (bước $5^\circ$) và kiểm tính liên thông của bao cho từng xe trong 540 xe.
 Chỉ $\beta=90^\circ$ thuộc $U(P_i)$ của \emph{mọi} xe. Ở các góc khác luôn có xe bị đứt, ví dụ $\tau_H=3{,}5\%$ với $\beta=45^\circ$ và $2{,}0\%$ với $\beta=135^\circ$ (Bảng~\ref{tab:split_gt}).
-Lưới $5^\circ$ chỉ cho kết luận trên các góc đã quét, nên nhóm kiểm thêm hai hướng nguyên sát $90^\circ$ ở hai phía, $(1,1000)$ và $(-1,1000)$ (lệch khoảng $0{,}06^\circ$): lần lượt có 2 và 1 xe bị đứt. Do $U(P_i)$ là một khoảng, trên 540 xe này $\bigcap_i U(P_i)=\{90^\circ\}$: bao lồi trực giao là lựa chọn duy nhất bảo đảm không tự tách xe.
+Lưới $5^\circ$ chỉ cho kết luận trên các góc đã quét, nên nhóm kiểm thêm hai hướng nguyên sát $90^\circ$ ở hai phía, $(1,1000)$ và $(-1,1000)$ (lệch khoảng $0{,}06^\circ$): lần lượt có 2 và 1 xe bị đứt. Chênh lệch tung độ lớn nhất trong một xe là 359 điểm ảnh; với toạ độ nguyên, khi $|\cot\beta|<1/359$ thứ tự các điểm theo $x-y\cot\beta$ chỉ phụ thuộc dấu của $\cot\beta$, nên kết quả liên thông không đổi trên cả khoảng mở giữa mỗi hướng thử và $90^\circ$. Do đó trên 540 đường biên nhãn chuẩn, $\bigcap_i U(P_i)=\{90^\circ\}$: bao lồi trực giao là lựa chọn duy nhất bảo đảm không tự tách xe. Kết luận này đo trên nhãn chuẩn; $\tau_H$ trên dự đoán chưa được đo.
 
 \subsection{Kết quả trên nhãn chuẩn}
 
@@ -248,7 +249,7 @@ Bao riêng, $\beta=135^\circ$ & 29,1\% & 6,2\% & 2,0\% \\
 
 \subsection{Kết quả trên dự đoán của YOLO11-l}
 
-Với $g=10$ có 160 cặp \emph{hai xe khác nhau}, trong đó 117 cặp có hộp giao nhau, và 27 cặp \emph{cùng một xe} (dự đoán trùng).
+Với $g=10$ có 160 cặp \emph{hai xe khác nhau}; trong đó 125 cặp có hộp YOLO giao nhau (117 cặp nếu dùng hộp dựng từ tập điểm). Có 27 cặp được gán nhãn \emph{cùng một xe} theo IoU.
 
 \begin{table}[H]
 \centering
@@ -256,22 +257,23 @@ Với $g=10$ có 160 cặp \emph{hai xe khác nhau}, trong đó 117 cặp có h�
 \label{tab:split_pred}
 \begin{tabular}{lrrr}
 \toprule
-Quy tắc & \shortstack{Tách đúng\\(160 cặp)} & \shortstack{Tách đúng khi\\hộp giao (117 cặp)} & \shortstack{Gộp đúng\\(27 cặp)} \\
+Quy tắc & \shortstack{Tách đúng\\(160 cặp)} & \shortstack{Tách đúng khi\\hộp YOLO giao (125 cặp)} & \shortstack{Gộp đúng\\(27 cặp)} \\
 \midrule
 Hộp YOLO & 21,9\% & 0\% & 100\% \\
-Hộp từ tập điểm & 26,9\% & 0\% & 100\% \\
+Hộp từ tập điểm & 26,9\% & 6,4\% & 100\% \\
 Bao gộp, $\beta=90^\circ$ & 0\% & 0\% & 100\% \\
-Bao riêng, $\beta=90^\circ$ & \textbf{50,0\%} & \textbf{31,6\%} & \textbf{100\%} \\
-Bao riêng, $\beta=45^\circ$ & 50,6\% & 32,5\% & 100\% \\
+Bao riêng, $\beta=90^\circ$ & \textbf{50,0\%} & \textbf{36,0\%} & \textbf{100\%} \\
+Bao riêng, $\beta=45^\circ$ & 50,6\% & 36,8\% & 100\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Trong 117 cặp hai xe khác nhau có hộp giao, quy tắc hộp không tách được cặp nào (theo định nghĩa), còn bao trực giao tách được 37 cặp (31,6\%); đồng thời cả 27 cặp dự đoán trùng vẫn được gộp đúng.
-Kết quả cùng chiều ở các ngưỡng khác: tách đúng khi hộp giao là 27,9\% ($g=5$, 111 cặp) và 33,9\% ($g=20$, 121 cặp), gộp đúng vẫn 100\%.
+Trong 125 cặp hai xe khác nhau có hộp YOLO giao nhau, quy tắc hộp không tách được cặp nào (theo định nghĩa), còn bao trực giao tách được 45 cặp (36,0\%); nếu chọn cặp theo hộp dựng từ tập điểm thì con số là 37/117 (31,6\%).
+Cả 27 cặp được gán nhãn trùng vẫn được gộp.
+Kết quả cùng chiều ở các ngưỡng khác: tách đúng khi hộp YOLO giao là 31,6\% ($g=5$, 117 cặp) và 38,0\% ($g=20$, 129 cặp).
 Trên nhãn chuẩn, tỉ lệ giao của cặp không chạm nhau giảm từ 73,9\% xuống 12,7\% ($g=5$) và từ 41,9\% xuống 6,1\% ($g=20$) khi thay hộp bằng bao trực giao.
 
-\paragraph{Đếm xe.} Nếu gộp mọi cặp bị coi là dính rồi đếm, sai số đếm trung bình mỗi ảnh là 1,09 xe khi giữ nguyên đầu ra YOLO, 2,25 xe với bao riêng và 2,58 xe với hộp.
+\paragraph{Đếm xe.} Nếu gộp mọi cặp bị coi là dính (gộp bắc cầu) rồi đếm, sai số đếm trung bình mỗi ảnh là 1,09 xe khi giữ nguyên đầu ra YOLO, 2,25 xe với bao riêng, 2,58 xe với hộp từ tập điểm và 2,62 xe với hộp YOLO.
 Mọi quy tắc gộp đã thử đều làm sai số đếm tăng so với giữ nguyên đầu ra; bao riêng là quy tắc làm tăng ít nhất. Kết quả của thí nghiệm vì vậy là về \emph{giao hình học} giữa các xe, chưa phải một quy tắc đếm xe tốt hơn.
 
 % =====================================================================
@@ -295,8 +297,8 @@ Hệ thống dùng YOLO11-l kết hợp ByteTrack có sẵn trong Ultralytics đ
 nhóm chọn O-Graham vì nhanh hơn trên đường biên xe và không chậm đi khi bao nhiều đỉnh. Đây là so sánh giữa hai bản cài đặt của nhóm,
 không phải kết luận về O-Quickhull gốc: bài báo~\cite{nguyen2022quickhull} cho thấy O-Quickhull nhanh hơn O-Graham trên phần lớn dữ liệu họ thử.
 
-\paragraph{Vai trò của bao.} Bao không thay YOLO trong việc phát hiện hay phân loại. Ích lợi đo được là khi hộp của hai xe đè nhau, hai bao riêng thường rời nhau: phần đè của hộp phần lớn là góc thừa, không phải phần thân xe giao nhau.
-Lý thuyết $U(P)$ cần thiết để chọn $\beta$: trên dữ liệu này chỉ $\beta=\pi/2$ an toàn với mọi xe. Phép kiểm liên thông trên tập điểm gộp $P_1\cup P_2$ là điều kiện đủ để hai bao rời nhau nhưng quá chặt: trên dữ liệu này nó hầu như luôn báo dính.
+\paragraph{Vai trò của bao.} Bao không thay YOLO trong việc phát hiện hay phân loại. Ích lợi đo được là khi hộp của hai xe khác nhau đè nhau, khoảng một phần ba số cặp có hai bao riêng rời nhau, tức phần đè của hộp ở các cặp này chỉ nằm ngoài bao của xe.
+Lý thuyết $U(P)$ cần thiết để chọn $\beta$: trên dữ liệu này chỉ $\beta=\pi/2$ an toàn với mọi xe. Khi bao của từng xe đều liên thông, bao gộp $O_\beta H(P_1\cup P_2)$ không liên thông là điều kiện đủ để hai bao rời nhau, nhưng quá chặt: trên dữ liệu này nó hầu như luôn báo dính.
 
 \paragraph{Giới hạn của đánh giá.}
 \begin{itemize}
