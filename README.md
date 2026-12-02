@@ -38,7 +38,14 @@ python demo_image.py --input duong/dan/anh.jpg
 
 # Video
 python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm ograham --output-dir outputs/video-1
+# Góc khác: 135 cho cạnh "\", 60 cho cạnh nghiêng 60°
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm obeta --beta 135 --output-dir outputs/video-2
 
+# Bao π/2 và bao β song song (ra 2 video + IoU giữa hai bao trong CSV)
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm ograham-obeta --beta 45 --output-dir outputs/video-3
+
+# Thêm GPU và cửa sổ xem trực tiếp
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm obeta --beta 45 --device 0 --show --output-dir outputs/video-4
 # Đánh giá trên 100 ảnh Việt Nam có nhãn
 python evaluate_yolo11l_seg.py
 ```

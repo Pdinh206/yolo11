@@ -27,7 +27,11 @@ def parse_args(default_algorithm, default_model=None, default_output=None):
     p.add_argument('--input', type=Path, default=ROOT / 'videos' / 'traffic-night.mp4')
     p.add_argument('--model', type=Path, default=default_model or ROOT / 'weights' / 'yolo-nano' / 'yolo11n-seg.pt',
                    help='Segmentation checkpoint; default YOLO11n-seg pretrained COCO.')
-    p.add_argument('--algorithm', choices=['quickhull', 'ograham', 'both'], default=default_algorithm)
+    p.add_argument('--algorithm', choices=['quickhull', 'ograham', 'obeta', 'both', 'ograham-obeta'],
+                   default=default_algorithm,
+                   help='both = quickhull + ograham; ograham-obeta = pi/2 hull next to the beta hull')
+    p.add_argument('--beta', type=float, default=45.0,
+                   help='beta in degrees, 0 < beta < 180, counterclockwise from the x-axis as seen on screen')
     p.add_argument('--output-dir', type=Path, default=default_output or ROOT / 'outputs' / 'traffic-night-nano')
     p.add_argument('--device', default='auto', help='auto, cpu, mps or a CUDA index')
     p.add_argument('--conf', type=float, default=0.05)
@@ -35,10 +39,13 @@ def parse_args(default_algorithm, default_model=None, default_output=None):
     p.add_argument('--max-det', type=int, default=300)
     p.add_argument('--max-frames', type=int, default=0)
     p.add_argument('--show', action='store_true')
-    p.add_argument('--overwrite', action='store_true')
+    p.add_argument('--overwrite', action='store_true',
+                   help='Replace earlier outputs; without it a new run is saved as _2, _3, ...')
     args = p.parse_args()
     if args.max_frames < 0 or not 0 < args.conf <= 1 or args.imgsz < 32 or args.max_det < 1:
         p.error('max-frames >= 0, 0 < conf <= 1, imgsz >= 32, max-det >= 1 required')
+    if not 0 < args.beta < 180:
+        p.error('0 < beta < 180 required')
     return args
 
 
@@ -77,16 +84,28 @@ def run(args):
         raise ValueError('Invalid video dimensions')
     if not np.isfinite(fps) or fps <= 0:
         fps = 25.0
-    algorithms = ['quickhull', 'ograham'] if args.algorithm == 'both' else [args.algorithm]
+    algorithms = {'both': ['quickhull', 'ograham'],
+                  'ograham-obeta': ['ograham', 'obeta']}.get(args.algorithm, [args.algorithm])
+    tags = {a: f'obeta{args.beta:g}' if a == 'obeta' else a for a in algorithms}
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    paths = {a: args.output_dir / f'output_{args.input.stem}_{a}.mp4' for a in algorithms}
-    csv_path = args.output_dir / f'comparison_{args.input.stem}_{args.algorithm}.csv'
-    json_path = csv_path.with_suffix('.json')
+    run_name = args.algorithm + (f'{args.beta:g}' if 'obeta' in algorithms else '')
+
+    def output_paths(suffix):
+        videos = {a: args.output_dir / f'output_{args.input.stem}_{tags[a]}{suffix}.mp4' for a in algorithms}
+        table = args.output_dir / f'comparison_{args.input.stem}_{run_name}{suffix}.csv'
+        return videos, table, table.with_suffix('.json')
+
+    # Never replace earlier results unless --overwrite: pick the first free _2, _3, ... name.
+    run_index = 1
+    paths, csv_path, json_path = output_paths('')
+    while not args.overwrite and any(p.exists() for p in [*paths.values(), csv_path, json_path]):
+        run_index += 1
+        paths, csv_path, json_path = output_paths(f'_{run_index}')
+    if run_index > 1:
+        print(f'Earlier outputs kept; this run is saved with suffix _{run_index}', flush=True)
     for path in [*paths.values(), csv_path, json_path]:
         if path.resolve() in (args.input.resolve(), args.model.resolve()):
             raise ValueError(f'Output must not replace input: {path}')
-        if path.exists() and not args.overwrite:
-            raise FileExistsError(f'Output exists: {path}; change --output-dir or use --overwrite')
     writers, csv_file, results = {}, None, None
     stats = {a: {'hull_ms': 0.0, 'hull_calls': 0, 'postprocess_ms': 0.0} for a in algorithms}
     frame_count, missing_masks, objects, tracked_objects = 0, 0, 0, 0
@@ -112,6 +131,11 @@ def run(args):
             writers[a] = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*'mp4v'), fps, (width, height))
             if not writers[a].isOpened():
                 raise RuntimeError(f'Cannot create video: {path}')
+        if args.show:
+            # Resizable windows (drag the border), opened at half the video size.
+            for a in algorithms:
+                cv2.namedWindow(tags[a], cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+                cv2.resizeWindow(tags[a], max(320, width // 2), max(180, height // 2))
         csv_file = csv_path.open('w', newline='', encoding='utf-8')
         csv_writer = csv.writer(csv_file)
         csv_writer.writerow(['frame', 'object', 'track_id', 'class_id', 'class_name', 'confidence',
@@ -160,13 +184,13 @@ def run(args):
                     order = algorithms if (frame_count + index) % 2 else algorithms[::-1]
                     for a in order:
                         t0 = perf_counter()
-                        hulls[a] = compute_hull(points, a)
+                        hulls[a] = compute_hull(points, a, args.beta)
                         elapsed = (perf_counter() - t0) * 1000
                         stats[a]['hull_ms'] += elapsed
                         stats[a]['hull_calls'] += 1
                         features = extract_vector_features(hulls[a], bbox)
                         stats[a]['postprocess_ms'] += (perf_counter() - t0) * 1000
-                        rows[a] = [frame_count, index, track_id, cls, name, score, a,
+                        rows[a] = [frame_count, index, track_id, cls, name, score, tags[a],
                                    len(points), elapsed, *features]
                     pair_iou = ''
                     if len(hulls) == 2:
@@ -197,11 +221,11 @@ def run(args):
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
             for a, frame in frames.items():
                 summary = '  '.join(f'{names[i]}:{counts[i]}' for i in classes)
-                cv2.putText(frame, f'{a}  {summary}', (10, 28), cv2.FONT_HERSHEY_SIMPLEX,
+                cv2.putText(frame, f'{tags[a]}  {summary}', (10, 28), cv2.FONT_HERSHEY_SIMPLEX,
                             0.7, (0, 255, 0), 2, cv2.LINE_AA)
                 writers[a].write(frame)
                 if args.show:
-                    cv2.imshow(a, frame)
+                    cv2.imshow(tags[a], frame)
             if frame_count == 1 or frame_count % 30 == 0:
                 print(f'frame {frame_count}/{source_frames}; {objects} detections; elapsed {perf_counter()-started:.1f}s', flush=True)
             if args.show and cv2.waitKey(1) & 0xFF == ord('q'):
@@ -235,6 +259,7 @@ def run(args):
                             'unique_ids_observed': len(track_ids_seen)},
                 'warmup_seconds': warmup_seconds,
                 'settings': {'conf': args.conf, 'imgsz': args.imgsz, 'device': args.device,
+                             'beta_deg': args.beta if 'obeta' in algorithms else None,
                              'requested_device': requested_device, 'max_det': args.max_det},
                 'note': 'Hull timers include shared normalization, exclude drawing/CSV/raster IoU/shared YOLO/ByteTrack. Detection counts refer to boxes returned by model.track, which may already be filtered by tracking. Tracker time is not measured separately. Pair IoU is algorithm agreement, not ground-truth accuracy.'}
     json_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding='utf-8')
