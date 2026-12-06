@@ -50,6 +50,9 @@ python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm obeta --beta 4
 # Đánh giá trên 100 ảnh Việt Nam có nhãn
 python evaluate_yolo11l_seg.py
 
+# Thí nghiệm chính: tách/gộp khi hộp của hai xe đè nhau (hộp so với bao)
+python scripts/split_merge_experiment.py
+
 # Thí nghiệm bao beta: tính duy nhất, chồng lấn giữa các xe, phân loại loại xe (cần scikit-learn)
 pip install scikit-learn
 python scripts/beta_experiments.py

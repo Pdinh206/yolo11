@@ -20,40 +20,39 @@ Các thuật toán tìm bao lồi trực giao liên thông của tập điểm h
 tiêu biểu là O-Graham \cite{an2021ograham} và O-Quickhull \cite{nguyen2022quickhull}.
 Đồ án dùng thuật toán O-Quickhull, cài đặt theo đúng giả mã và các định nghĩa trong bài báo~\cite{nguyen2022quickhull}, để biểu diễn vùng phương tiện giao thông.
 
-Với mỗi xe, YOLO11-seg trả về hộp bao, nhãn lớp, độ tin cậy và mặt nạ; mặt nạ là đầu vào để trích tập điểm biên.
-Báo cáo so sánh sơ bộ YOLO11-n và YOLO11-l rồi chọn YOLO11-l cho các phép đo sau. Trước hết, chất lượng hộp và mặt nạ được đo
-trực tiếp so với nhãn chuẩn. Sau đó, bao lồi trực giao được dựng từ biên mặt nạ để khảo sát khả năng biểu diễn vùng. Hai bước được báo cáo riêng để người đọc phân biệt sai số của YOLO với sai số phát sinh khi
-thay mặt nạ bằng vùng bao. Kiến trúc mô hình được mô tả ở Chương~\ref{chap:theory}.
+Với mỗi xe, YOLO11-seg trả về hộp bao, nhãn lớp, độ tin cậy và mặt nạ; mặt nạ là dữ liệu thô dùng để trích tập điểm biên $P$.
+Báo cáo so sánh sơ bộ YOLO11-n và YOLO11-l rồi chọn YOLO11-l cho các phép đo sau.
+Khi hộp bao của hai xe đè lên nhau, phần nền thừa trong hộp có thể dẫn tới gộp nhầm khi hậu xử lý (đếm xe, theo vết).
+Bao lồi trực giao và tổng quát hơn là bao $O_\beta$-lồi liên thông ($\beta$-hull) ôm sát tập điểm hơn, nên được khảo sát như một biểu diễn thay thế cho hộp.
+Các thí nghiệm về đặc trưng hình dạng chỉ khảo sát thông tin phân loại của bao; hệ thống vẫn dùng nhãn lớp do YOLO trả về.
 
 \section{Bài toán và câu hỏi nghiên cứu}
 \label{sec:questions}
 
 Cho một ảnh (hoặc một khung hình video) giao thông Việt Nam. Với mỗi phương tiện thuộc bốn loại ô tô, xe tải, xe buýt và xe máy:
 \begin{enumerate}
-  \item phát hiện và phân đoạn phương tiện, thu được mặt nạ và tập điểm biên $P$;
+  \item phát hiện và phân đoạn phương tiện bằng YOLO11-seg, thu được mặt nạ và tập điểm biên $P$;
+  \item xuất hai sản phẩm: hình chữ nhật bao do YOLO trả về và bao lồi trực giao dựng từ $P$;
+  \item với các cặp xe đi gần nhau, quyết định tách hay gộp dựa trên hộp hoặc dựa trên bao, rồi so với số xe thật;
   \item trên video, gán định danh (ID) cho từng phương tiện qua các khung hình bằng ByteTrack;
-  \item xuất hai sản phẩm: (1) vẽ mỗi xe bằng hình chữ nhật bao, (2) vẽ mỗi xe bằng bao lồi trực giao dựng từ $P$, rồi so sánh hai sản phẩm;
-  \item mở rộng: dựng bao $O_\beta$ với $\beta=\pi/4$ và xem đặc trưng của bao có giúp nhận dạng loại xe không.
+  \item mở rộng: dựng bao $O_\beta$ với $\beta=\pi/4$ và khảo sát đặc trưng hình dạng của bao.
 \end{enumerate}
 
-Mặt nạ YOLO là \emph{đầu vào} để dựng bao, không phải đối tượng cần vượt qua. Với mỗi xe ta có
-$\text{mặt nạ} \subseteq \text{bao} \subseteq \text{hình chữ nhật bao}$, nên bao không thể sát nhãn hơn mặt nạ đã dùng để dựng nó,
-và cũng không thể kém hình chữ nhật. Các câu hỏi có chiều trả lời đã biết trước như vậy không được đặt làm câu hỏi nghiên cứu;
-báo cáo chỉ ghi lại mức chênh lệch đo được. Các câu hỏi (CH) cần dữ liệu thật mới trả lời được là:
+Báo cáo trả lời ba câu hỏi (CH):
 \begin{enumerate}
-  \item[CH1.] So với hình chữ nhật bao, bao lồi trực giao bớt được bao nhiêu nền thừa và bao nhiêu phần chồng lấn giữa các xe đứng gần nhau?
-  \item[CH2.] Với $\beta=\pi/4$, bao $O_\beta$ có duy nhất trên xe thật không, và khác bao $\pi/2$ ở đâu?
+  \item[CH1.] So với hình chữ nhật bao, bao lồi trực giao bớt được bao nhiêu nền thừa và phần chồng lấn giữa các xe đứng gần nhau; khi hộp của hai xe đè nhau, dùng bao có giúp quyết định tách/gộp đúng hơn không?
+  \item[CH2.] Với $\beta=\pi/4$, bao $O_\beta$ có duy nhất trên xe thật không, và cần chọn $\beta$ thế nào để bao của một xe không tự tách làm hai?
   \item[CH3.] Đặc trưng hình dạng lấy từ bao ($\pi/2$ và $\pi/4$) có giúp phân biệt bốn loại xe hơn đặc trưng của hình chữ nhật không?
 \end{enumerate}
 
-Bao không sửa được lỗi phát hiện của YOLO. CH3 chỉ đo xem hình dạng bao có mang thông tin về loại xe hay không;
-việc dùng thông tin này để sửa nhãn của YOLO là bước tiếp theo, chưa nằm trong báo cáo.
+Mặt nạ YOLO là đầu vào để dựng bao. Các phép đánh giá tách/gộp so sánh hai sản phẩm (hộp và bao), dùng nhãn độc lập là số xe thật trong ảnh.
+Bao không sửa được lỗi phát hiện của YOLO. CH3 là thí nghiệm thăm dò về thông tin hình dạng; việc dùng thông tin này để sửa nhãn của YOLO chưa nằm trong báo cáo.
 
 \section{Mục tiêu}
 
 Đồ án nhằm xây dựng và đánh giá một chuỗi xử lý nhận dạng, phân đoạn phương tiện bằng YOLO11-seg và biểu diễn vùng xe bằng bao lồi trực giao.
-Về lý thuyết, đồ án trình bày tập lồi trực giao, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, bao $O_\beta$, mô hình YOLO11-seg và các độ đo IoU, Precision, Recall, AP, mAP.
-Về sản phẩm, đồ án xây dựng chuỗi xử lý bằng Python chạy được trên ảnh và video, cho ra hai sản phẩm (hình chữ nhật bao và bao lồi trực giao) và tuỳ chọn bao $O_\beta$ (tham số \texttt{-{}-beta}); kèm bộ kiểm thử tự động cho phần dựng bao và bộ đánh giá trên dữ liệu giao thông Việt Nam.
+Về lý thuyết, đồ án trình bày tập lồi trực giao, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, bao $O_\beta$-lồi liên thông cùng khoảng duy nhất $U(P)$, mô hình YOLO11-seg và các độ đo IoU, Precision, Recall, F1.
+Về sản phẩm, đồ án xây dựng chuỗi xử lý bằng Python chạy được trên ảnh và video, cho ra hai sản phẩm (hình chữ nhật bao và bao lồi trực giao) và tuỳ chọn bao $O_\beta$ (tham số \texttt{-{}-beta}); kèm bộ kiểm thử tự động cho phần dựng bao và bộ thí nghiệm biểu diễn vùng, tách/gộp trên dữ liệu giao thông Việt Nam.
 
 \section{Phạm vi và giới hạn}
 \begin{itemize}

@@ -15,13 +15,13 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
   % Chế độ video
   \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
   \node (pv)   [nk]  at (-3.2,-5.9) {Đường biên mặt nạ\\ $\rightarrow$ tập điểm $P$\\ (thiếu mặt nạ: vẽ hộp)};
-  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng\\ O-Quickhull};
+  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng O-Quickhull\\ hoặc bao $O_\beta$-lồi};
   \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID + bao;\\ CSV đặc trưng};
   % Chế độ đánh giá
-  \node (pe)   [nk]  at (3.2,-4.5)  {Mọi dự đoán trên ảnh có nhãn\\ (không theo vết)};
-  \node (he)   [nk]  at (3.2,-5.9)  {Đường biên mặt nạ $\rightarrow$ bao\\ trực giao, bao lồi thường};
-  \node (ge)   [nk]  at (3.2,-7.4)  {So từng đầu ra\\ với nhãn chuẩn};
-  \node (oe)   [hd]  at (3.2,-8.8)  {Số liệu, biểu đồ,\\ ảnh đối chiếu};
+  \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và dự đoán\\ trên ảnh (không theo vết)};
+  \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm $\rightarrow$ hộp\\ và bao của từng xe};
+  \node (ge)   [nk]  at (3.2,-7.4)  {Cặp xe gần nhau: quyết định\\ tách/gộp, so với số xe thật};
+  \node (oe)   [hd]  at (3.2,-8.8)  {Tỉ lệ $\rho_B,\rho_H,\tau_H$,\\ tỉ lệ tách/gộp đúng};
   \draw [arrow] (in) -- (yolo);
   \draw [arrow] (yolo) -- (det);
   \draw [arrow] (det.south) -- (trk.north);
@@ -44,9 +44,8 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
 Hệ thống có hai chế độ chạy:
 \begin{enumerate}
   \item \textbf{Chế độ video}: gọi \texttt{model.track()} để chạy YOLO11-seg cùng ByteTrack, rồi chỉ dựng bao cho các đối tượng
-        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Kết quả được vẽ ra hai video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
-  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Năm loại đầu ra (hộp, vùng hình chữ nhật, bao lồi thường, mặt nạ YOLO, bao lồi trực giao liên thông)
-        được so với nhãn để xuất số liệu, biểu đồ, ảnh đối chiếu.
+        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Tuỳ chọn \texttt{-{}-algorithm} cho phép dựng bao trực giao bằng \texttt{oquickhull} hoặc bao $O_\beta$ bằng \texttt{obeta -{}-beta}. Kết quả được vẽ ra các video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
+  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá để chọn mô hình, khảo sát nền thừa và chồng lấn, thí nghiệm tách/gộp so sánh hộp với bao (\texttt{scripts/split\_merge\_experiment.py}), cùng thí nghiệm về tính duy nhất và đặc trưng hình dạng của bao $O_\beta$.
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
 
@@ -89,6 +88,7 @@ Những điểm khác về mặt kỹ thuật so với cách viết trong bài b
 (iii) so với một cách dựng độc lập bằng sắp xếp và quét, chỉ dùng trong kiểm thử;
 (iv) trên dữ liệu thật: vùng bao trùng khớp ở cả 540 đường biên mặt nạ nhãn và 7\,887 mặt nạ do YOLO11-l dự đoán trên 100 ảnh đánh giá.
 Các số liệu về vùng bao ở Chương~\ref{chap:exp} được tính trước khi nhóm chuyển sang cài đặt O-Quickhull theo bài báo; do vùng bao trùng khớp trên toàn bộ dữ liệu ở (iv), các số liệu này không thay đổi.
+Các số liệu tách/gộp kế thừa từ phiên bản trước dùng mã Graham; phép đối chiếu ở (iv) xác nhận vùng bao của từng mặt nạ, còn các quy tắc và mẫu số đánh giá tách/gộp được trình bày riêng ở mục~\ref{sec:exp_split}.
 
 \section{Chi tiết cài đặt}
 

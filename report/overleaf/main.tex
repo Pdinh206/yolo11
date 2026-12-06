@@ -122,13 +122,11 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 \end{acknowledgments}
 
 \begin{abstract}
-Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn vùng xe bằng bao lồi trực giao dựng từ mặt nạ của YOLO. Hai mô hình YOLO11-n và YOLO11-l huấn luyện sẵn được dùng nguyên trạng trong các thí nghiệm và được so sánh sơ bộ trên 100 ảnh giao thông Việt Nam có nhãn polygon. YOLO11-l cho mặt nạ tốt hơn, rõ nhất ở xe máy, nên được chọn cho các thí nghiệm về bao.
+Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn mỗi xe bằng hai sản phẩm dựng từ tập điểm biên: hộp bao và bao $O_\beta$-lồi liên thông (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn polygon.
 
-Trên video, hệ thống cho hai sản phẩm: vẽ xe bằng hình chữ nhật bao (bounding box) và vẽ xe bằng bao lồi trực giao. Vì mặt nạ nằm trong bao và bao nằm trong hình chữ nhật, chiều so sánh giữa ba cách biểu diễn đã được lý thuyết xác định; thực nghiệm chỉ đo mức chênh lệch. Trên 540 xe có nhãn, IoU với mặt nạ là 70,1\% với hình chữ nhật và 94,8\% với bao trực giao. Phần điểm ảnh bị hai xe cùng phủ giảm từ 4,6\% xuống 1,3\%.
+Đồ án tập trung vào việc phân biệt hai xe khi hộp phát hiện giao nhau. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%. Trong lần chạy YOLO11-l đã lưu, bao riêng tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao nhau (hộp: 0\%), còn 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng (1,09 lên 2,25 xe/ảnh với bao riêng), nên các kết quả này chỉ phản ánh giao hình học. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
 
-Phần mở rộng dùng bao $O_\beta$, trong đó cạnh đứng của bậc thang được thay bằng cạnh nghiêng góc $\beta$, với $\beta=\pi/4$. Ở $\beta=\pi/2$, bao duy nhất với cả 540 xe; ở $\beta=\pi/4$, tỉ lệ này còn 96,5\%, thấp nhất ở xe máy (93,3\%). Khi phân loại bốn loại xe chỉ bằng đặc trưng hình dạng, thêm đặc trưng bao $\pi/2$ nâng macro-F1 từ 45,4\% lên 59,5\%; thêm bao $\pi/4$ được 60,9\%, mức tăng gần bằng độ dao động giữa các lần chạy.
-
-Bao lồi trực giao liên thông được dựng bằng thuật toán O-Quickhull, cài đặt theo đúng giả mã và định nghĩa trong bài báo của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai. Thuật toán dựng bao $O_\beta$ do nhóm giảng viên hướng dẫn cung cấp và được dùng nguyên trạng.
+Bản mã hiện tại dựng bao lồi trực giao liên thông bằng O-Quickhull theo giả mã của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai, đồng thời giữ thuật toán dựng bao $O_\beta$ do nhóm hướng dẫn cung cấp. Số liệu tách/gộp đã lưu được tạo bằng bản Graham trước khi chuyển sang O-Quickhull; việc tái lập với bản mã mới cần được kiểm chứng riêng. Các thí nghiệm bổ sung đo nền thừa, giao nhau giữa các vùng và khả năng phân loại bằng đặc trưng hình dạng.
 \end{abstract}
 
 \setcounter{tocdepth}{2}% Mục lục chỉ gồm chương, mục và tiểu mục
@@ -140,12 +138,10 @@ Bao lồi trực giao liên thông được dựng bằng thuật toán O-Quickh
 \chapter*{Danh mục từ viết tắt}
 \addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
 \begin{tabular}{@{}p{3cm}p{11.5cm}@{}}
-AP & Average Precision -- độ chính xác trung bình \\
 COCO & Common Objects in Context -- bộ dữ liệu ảnh tổng quát \\
 FN, FP, TP & False negative, false positive, true positive \\
 GT & Ground truth -- nhãn chuẩn \\
 IoU & Intersection over Union -- tỉ số giao trên hợp \\
-mAP & mean Average Precision -- trung bình AP theo lớp \\
 NMS & Non-Maximum Suppression -- loại các hộp dự đoán trùng nhau \\
 OCH & Orthogonal Convex Hull -- bao lồi trực giao \\
 YOLO & You Only Look Once -- họ mô hình phát hiện một giai đoạn \\
