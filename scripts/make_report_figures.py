@@ -7,7 +7,7 @@
 # Sinh viên: Lê Viễn Bằng (2410323), Nguyễn Thành Long (2411931), Đinh Hữu Phúc (2412701)
 # Liên hệ: bang.le18@hcmut.edu.vn
 # Copyright (C) 2026 nhóm sinh viên trên. Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và README.
-"""Draw the report's mask-versus-hull chart and speed chart from saved results."""
+"""Draw the report's mask-versus-hull chart from saved results."""
 import argparse
 import csv
 import json
@@ -17,7 +17,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = [('bbox_region', 'Hình chữ nhật'), ('convex', 'Bao lồi thường'), ('ograham', 'Bao trực giao'), ('yolo_mask', 'Mặt nạ YOLO')]
+METHODS = [('bbox_region', 'Hình chữ nhật'), ('convex', 'Bao lồi thường'), ('oquickhull', 'Bao trực giao'), ('yolo_mask', 'Mặt nạ YOLO')]
 METRICS = [('map50', 'mAP50', '#2a78d6'), ('map50_95', 'mAP50–95', '#eb6834')]
 GRID, AXIS, MUTED = '#e4e3df', '#52514e', '#52514e'
 
@@ -50,34 +50,13 @@ def quality(evaluation, path):
     plt.close(fig)
 
 
-def speed(csv_path, path):
-    with open(csv_path, newline='', encoding='utf-8') as f:
-        rows = list(csv.DictReader(f))
-    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.6), sharey=True)
-    methods = [('quickhull', 'QuickHull', '#2a78d6', 'o'), ('ograham', 'Graham', '#eb6834', 's')]
-    for ax, (kind, title) in zip(axes, [('uniform', 'Phân bố đều'), ('circle', 'Trên đường tròn')]):
-        for method, name, color, marker in methods:
-            data = [r for r in rows if r['input'] == kind and r['algorithm'] == method]
-            ax.plot([int(r['n']) for r in data], [float(r['median_ms']) for r in data], color=color,
-                    marker=marker, linewidth=2, markersize=6, markeredgecolor='white', label=name)
-        ax.set(xscale='log', yscale='log', title=title, xlabel='Số điểm n')
-        style(ax)
-    axes[0].set_ylabel('Thời gian (ms, trung vị)')
-    axes[0].legend(frameon=False)
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evaluation-dir', type=Path, default=ROOT/'results/evaluation')
-    parser.add_argument('--speed-csv', type=Path, default=ROOT/'results/benchmark/hull-speed/synthetic.csv')
     parser.add_argument('--output-dir', type=Path, required=True)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     quality(args.evaluation_dir, args.output_dir/'mask_vs_hull_map.png')
-    speed(args.speed_csv, args.output_dir/'hull_speed.png')
 
 
 if __name__ == '__main__':

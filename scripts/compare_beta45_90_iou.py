@@ -38,7 +38,7 @@ def vehicles():
 for v in vehicles():
     mask = v["mask"]
     row = {"image": v["image"], "label_index": v["index"], "class": v["cls"]}
-    for name, algorithm, beta in (("90", "ograham", 90), ("45", "obeta", 45)):
+    for name, algorithm, beta in (("90", "oquickhull", 90), ("45", "obeta", 45)):
         polygon = np.rint(compute_hull(v["contour"], algorithm, beta)).astype(np.int32)
         region = np.zeros(mask.shape, np.uint8)
         cv2.fillPoly(region, [polygon.reshape(-1, 1, 2)], 1)
