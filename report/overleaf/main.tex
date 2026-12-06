@@ -39,6 +39,8 @@
 \newtheorem{dinhnghia}{Định nghĩa}[chapter]
 \newtheorem{dinhly}{Định lý}[chapter]
 \newtheorem{nhanxet}{Nhận xét}[chapter]
+% Trích định nghĩa, bổ đề, định lý của bài báo: giữ nguyên số hiệu của bài báo, không đánh số lại
+\newenvironment{trichdan}[1]{\par\medskip\noindent\textbf{#1.}\ \itshape}{\par\medskip}
 
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,escapeinside={(*@}{@*)}}
 \graphicspath{{figs/}}
@@ -122,11 +124,14 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 \begin{abstract}
 Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn vùng xe bằng bao lồi trực giao dựng từ mặt nạ của YOLO. Hai mô hình YOLO11-n và YOLO11-l huấn luyện sẵn được dùng nguyên trạng trong các thí nghiệm và được so sánh sơ bộ trên 100 ảnh giao thông Việt Nam có nhãn polygon. YOLO11-l cho mặt nạ tốt hơn, rõ nhất ở xe máy, nên được chọn cho các thí nghiệm về bao.
 
-Khi dựng từ mặt nạ nhãn, bao lồi trực giao khớp với hình dạng xe tốt hơn bao lồi thông thường và hình chữ nhật bao. Khi dựng từ mặt nạ dự đoán, bao vẫn sát nhãn hơn hai cách biểu diễn này nhưng thấp hơn chính mặt nạ YOLO, vì bao được dựng từ mặt nạ và lấp thêm các phần lõm. Đổi lại, bao luôn là một vùng liền khối, không lỗ.
+Trên video, hệ thống cho hai sản phẩm: vẽ xe bằng hình chữ nhật bao (bounding box) và vẽ xe bằng bao lồi trực giao. Vì mặt nạ nằm trong bao và bao nằm trong hình chữ nhật, chiều so sánh giữa ba cách biểu diễn đã được lý thuyết xác định; thực nghiệm chỉ đo mức chênh lệch. Trên 540 xe có nhãn, IoU với mặt nạ là 70,1\% với hình chữ nhật và 94,8\% với bao trực giao. Phần điểm ảnh bị hai xe cùng phủ giảm từ 4,6\% xuống 1,3\%.
 
-Đồ án sử dụng hai bản cài đặt dựng bao: bản QuickHull và bản Graham. Hai bản cho cùng vùng bao trên dữ liệu đã kiểm tra, và bản Graham nhanh hơn trên đường biên xe thật. Đây là so sánh giữa hai bản cài đặt của nhóm, chưa phải so sánh với O-Quickhull gốc. Phần dùng đặc trưng bao lồi để sửa lỗi phân loại chưa được đánh giá và thuộc hướng phát triển.
+Phần mở rộng dùng bao $O_\beta$, trong đó cạnh đứng của bậc thang được thay bằng cạnh nghiêng góc $\beta$, với $\beta=\pi/4$. Ở $\beta=\pi/2$, bao duy nhất với cả 540 xe; ở $\beta=\pi/4$, tỉ lệ này còn 96,5\%, thấp nhất ở xe máy (93,3\%). Khi phân loại bốn loại xe chỉ bằng đặc trưng hình dạng, thêm đặc trưng bao $\pi/2$ nâng macro-F1 từ 45,4\% lên 59,5\%; thêm bao $\pi/4$ được 60,9\%, mức tăng gần bằng độ dao động giữa các lần chạy.
+
+Bao lồi trực giao liên thông được dựng bằng thuật toán O-Quickhull, cài đặt theo đúng giả mã và định nghĩa trong bài báo của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai. Thuật toán dựng bao $O_\beta$ do nhóm giảng viên hướng dẫn cung cấp và được dùng nguyên trạng.
 \end{abstract}
 
+\setcounter{tocdepth}{2}% Mục lục chỉ gồm chương, mục và tiểu mục
 \tableofcontents
 \listoftables
 \listoffigures
