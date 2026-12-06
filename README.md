@@ -74,6 +74,7 @@ python -m unittest discover -s tests
 Số liệu tham chiếu nằm trong `results/` (xem [`results/README.md`](results/README.md)):
 - `results/beta/`: thí nghiệm bao beta (`summary.json` và `per_vehicle.csv` cho từng xe);
 - `results/two-criteria/`: hai tiêu chí so sánh ba loại vùng (`per_vehicle.csv`, `pairs.csv`, `summary.json`, hình minh hoạ);
+- `results/two-criteria_2/`: lần chạy sau của cùng script, thêm chồng lấn trong toàn ảnh (`overlap_all_pairs` trong `summary.json`); các số còn lại giống hệt `two-criteria/`;
 - `results/coch-classification/`: phân loại bằng đặc trưng hộp và bao.
 
 `two_criteria.py` không ghi đè kết quả cũ: nếu `results/two-criteria/` đã có, kết quả mới được ghi sang `results/two-criteria_2/`, `_3`, ... Các script khác nên chạy với `--output-dir` trong `outputs/` để không ghi đè số liệu tham chiếu.
